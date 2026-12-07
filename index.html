@@ -1,0 +1,780 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semester Academic Record</title>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eeeeee;
+    color: #111;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+    background: white;
+    padding: 35px;
+    border: 1px solid #ccc;
+}
+
+.header {
+    text-align: center;
+    border-bottom: 2px solid black;
+    padding-bottom: 18px;
+    margin-bottom: 25px;
+}
+
+.header h2 {
+    font-size: 22px;
+    margin-bottom: 7px;
+}
+
+.header h3 {
+    font-size: 16px;
+    font-weight: normal;
+}
+
+.section-title {
+    font-size: 17px;
+    margin: 25px 0 15px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid black;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.field input,
+.field select {
+    padding: 11px;
+    border: 1px solid #888;
+    font-size: 14px;
+    background: white;
+    width: 100%;
+}
+
+.fixed-info {
+    padding: 12px;
+    border: 1px solid #aaa;
+    font-size: 14px;
+    min-height: 40px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+th, td {
+    border: 1px solid black;
+    padding: 11px 8px;
+    text-align: left;
+}
+
+th {
+    background: #e8e8e8;
+    font-weight: bold;
+}
+
+td input {
+    width: 75px;
+    padding: 7px;
+    border: 1px solid #888;
+}
+
+.performance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.signature-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    margin-top: 80px;
+    text-align: center;
+}
+
+.signature {
+    border-top: 1px solid black;
+    padding-top: 10px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.button-area {
+    display: flex;
+    justify-content: center;
+    margin-top: 35px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 13px 25px;
+    border: 1px solid black;
+    background: black;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #444;
+}
+
+.secondary {
+    background: white;
+    color: black;
+}
+
+@media(max-width:650px) {
+    body { padding: 8px; }
+    .container { padding: 18px; }
+    .form-grid, .performance-grid {
+        grid-template-columns: 1fr;
+    }
+    .header h2 { font-size: 17px; }
+    .signature-section { gap: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>TERNA PUBLIC CHARITABLE TRUST'S</h2>
+        <h2>COLLEGE OF ENGINEERING, OSMANABAD</h2>
+        <h3>FACULTY OF ENGINEERING AND TECHNOLOGY</h3>
+    </div>
+
+    <div class="form-grid">
+
+        <div class="field">
+            <label>Examination</label>
+            <input type="text" id="examination">
+        </div>
+
+        <div class="field">
+            <label>Institute Name</label>
+            <div class="fixed-info">
+                Terna Public Charitable Trust's College of Engineering, Osmanabad
+            </div>
+        </div>
+
+        <div class="field">
+            <label>Programme</label>
+            <div class="fixed-info">Bachelor of Technology</div>
+        </div>
+
+        <div class="field">
+            <label>Branch</label>
+            <div class="fixed-info">
+                Electronics and Telecommunication Engineering
+            </div>
+        </div>
+
+        <div class="field">
+            <label>PRN</label>
+            <input type="text" id="prn" placeholder="Enter PRN">
+        </div>
+
+        <div class="field">
+            <label>Semester</label>
+            <select id="semester" onchange="loadSubjects()">
+                <option value="">Select Semester</option>
+                <option value="1">Semester 1</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Student Name</label>
+            <input type="text" id="studentName" placeholder="Enter Student Name">
+        </div>
+
+    </div>
+
+    <div class="table-wrapper">
+        <table id="subjectTable">
+            <thead>
+                <tr>
+                    <th>Sr. No.</th>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody id="subjectBody">
+                <tr>
+                    <td colspan="5" style="text-align:center">
+                        Please Select Semester
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="section-title">Current Semester Performance</h3>
+
+    <div class="performance-grid">
+
+        <div class="field">
+            <label>Credits</label>
+            <input type="number" id="currentCredits" step="any">
+        </div>
+
+        <div class="field">
+            <label>Grade Points</label>
+            <input type="number" id="currentGradePoints" step="any">
+        </div>
+
+        <div class="field">
+            <label>SCGPA</label>
+            <input type="number" id="scgpa" step="any">
+        </div>
+
+    </div>
+
+    <h3 class="section-title">Cumulative Performance</h3>
+
+    <div class="performance-grid">
+
+        <div class="field">
+            <label>Credits</label>
+            <input type="number" id="cumulativeCredits" step="any">
+        </div>
+
+        <div class="field">
+            <label>Grade Points</label>
+            <input type="number" id="cumulativeGradePoints" step="any">
+        </div>
+
+        <div class="field">
+            <label>CGPA</label>
+            <input type="number" id="cgpa" step="any">
+        </div>
+
+    </div>
+
+    <div class="signature-section">
+        <div class="signature">Head of Department</div>
+        <div class="signature">Principal</div>
+    </div>
+
+    <div class="button-area">
+        <button onclick="downloadPDF()">Download PDF</button>
+        <button class="secondary" onclick="window.print()">Print</button>
+        <button class="secondary" onclick="resetForm()">Reset</button>
+    </div>
+
+</div>
+
+<script>
+
+// ========================================
+// SUBJECT DATABASE
+// ========================================
+
+const subjects = {
+
+1: [
+["24AF1000BS101","ENGINEERING MATHEMATICS – I","3"],
+["24AF1000CC112B","NSS-II","2"],
+["24AF1000ES106B","BASIC ELECTRICAL AND ELECTRONICS ENGINEERING","3"],
+["24AF1000ES108","BASIC CIVIL AND MECHANICAL ENGINEERING","3"],
+["24AF1000ESL107B","BASIC ELECTRICAL AND ELECTRONICS ENGINEERING LAB","1"],
+["24AF1000IKS110B","GENERAL METEOROLOGY","2"],
+["24AF1000VS111","DESIGN THINKING","2"],
+["24AF1EEEEES109","ENERGY AND ENVIRONMENTAL ENGINEERING","-"],
+["24AF1EGES104","ENGINEERING GRAPHICS","2"],
+["24AF1EGESL105","ENGINEERING GRAPHICS LAB","1"],
+["24AF1PHYBS102","ENGINEERING PHYSICS","3"],
+["24AF1PHYBSL103","ENGINEERING PHYSICS LAB","1"]
+],
+
+3: [
+["25AF1000BS301","ENGINEERING MATHEMATICS - IIII","3"],
+["25AF1000HM307A","EMPLOYABILITY AND SKILL DEVELOPMENT","2"],
+["25AF1000VE308A","LIFE OF CHHATRAPATI SHIVAJI MAHARAJ","1"],
+["25AF1372CP311","COMMUNITY ENGAGEMENT PROJECT","2"],
+["25AF1372PC302","ELECTRONIC DEVICES AND CIRCUITS","3"],
+["25AF1372PC303","DIGITAL ELECTRONICS","3"],
+["25AF1372PCL304","ELECTRONIC DEVICES AND CIRCUITS LAB","1"],
+["25AF1372PCL309","DIGITAL ELECTRONICS LAB","1"],
+["25AF1MACOEM05D","E-BUSINESS","3"],
+["25AF1UHVVE310","UNIVERSAL HUMAN VALUES - II","3"],
+["25AFAIMDL306C","PYTHON PROGRAMMING LABORATORY","2"]
+],
+
+4: [
+["25AF1000AE410A","MODERN INDIAN LANGUAGE (MARATHI)","2"],
+["25AF1000HM409","PATENTS AND IPR","2"],
+["25AF1000VE408B","LIFE OF BHARAT RATNA DR. BABASAHEB AMBEDKAR","1"],
+["25AF1372PC401","SIGNALS AND SYSTEMS","3"],
+["25AF1372PC403","MICROPROCESSORS","3"],
+["25AF1372PC412","NETWORK THEORY","3"],
+["25AF1372PCL402","SIGNALS AND SYSTEMS LAB","1"],
+["25AF1372PCL404","MICROPROCESSORS LAB","1"],
+["25AF1372PCL413","NETWORK THEORY LAB","1"],
+["25AF1372VS411","PCB DESIGNING","2"],
+["25AF1COIVE407","CONSTITUTION OF INDIA","2"],
+["25AF1HAROEM05D","SOFT SKILL DEVELOPMENT","2"],
+["25AFAIMD406B","PROBABILITY AND STATISTICS","3"]
+]
+
+};
+
+
+// ========================================
+// LOAD SUBJECTS
+// ========================================
+
+function loadSubjects() {
+
+    const sem = document.getElementById("semester").value;
+    const body = document.getElementById("subjectBody");
+
+    body.innerHTML = "";
+
+    if (!sem) {
+        body.innerHTML = `
+        <tr><td colspan="5" style="text-align:center">
+        Please Select Semester</td></tr>`;
+        return;
+    }
+
+    subjects[sem].forEach((subject,index) => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            index+1,
+            subject[0],
+            subject[1],
+            subject[2]
+        ];
+
+        values.forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            row.appendChild(td);
+        });
+
+        const gradeCell = document.createElement("td");
+        const input = document.createElement("input");
+
+        input.type = "text";
+        input.className = "grade-input";
+        input.placeholder = "Grade";
+        input.maxLength = 10;
+
+        gradeCell.appendChild(input);
+        row.appendChild(gradeCell);
+
+        body.appendChild(row);
+
+    });
+
+}
+
+
+// ========================================
+// PDF GENERATION - SINGLE A4 PAGE
+// ========================================
+
+function downloadPDF() {
+
+    const sem = document.getElementById("semester").value;
+    const prn = document.getElementById("prn").value.trim();
+    const name = document.getElementById("studentName").value.trim();
+
+    if (!sem) {
+        alert("Please select a semester.");
+        return;
+    }
+
+    if (!prn || !name) {
+        alert("Please enter PRN and Student Name.");
+        return;
+    }
+
+    if (!window.jspdf || !window.jspdf.jsPDF.API.autoTable) {
+        alert("PDF library could not load. Check your internet connection.");
+        return;
+    }
+
+    const {jsPDF} = window.jspdf;
+
+    // A4 PORTRAIT
+    const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+        compress: true
+    });
+
+    const pageWidth = 210;
+    const left = 12;
+    const right = 198;
+
+    // HEADER
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(14);
+
+    doc.text("TERNA PUBLIC CHARITABLE TRUST'S",105,12,{align:"center"});
+
+    doc.setFontSize(13);
+    doc.text("COLLEGE OF ENGINEERING, OSMANABAD",105,19,{align:"center"});
+
+    doc.setFontSize(10);
+    doc.setFont("helvetica","bold");
+
+    doc.text("FACULTY OF ENGINEERING AND TECHNOLOGY",105,26,{align:"center"});
+
+    doc.setLineWidth(0.6);
+    doc.line(left,30,right,30);
+
+
+    // EXAMINATION
+
+    doc.setFontSize(9);
+    doc.setFont("helvetica","bold");
+
+    doc.text("EXAMINATION:",left,37);
+
+    doc.setFont("helvetica","normal");
+
+    doc.text(
+        document.getElementById("examination").value || " ",
+        42,37
+    );
+
+
+    // STUDENT INFORMATION - COMPACT ALIGNMENT
+
+    doc.setFontSize(8.5);
+
+    const infoRows = [
+        [
+            "Institute Name",
+            "Terna Public Charitable Trust's College of Engineering, Osmanabad"
+        ],
+        ["Programme","Bachelor of Technology"],
+        ["Branch","Electronics and Telecommunication Engineering"],
+        ["PRN",prn],
+        ["Semester","Semester "+sem],
+        ["Student Name",name]
+    ];
+
+    doc.autoTable({
+
+        startY:41,
+
+        body:infoRows,
+
+        theme:"plain",
+
+        styles:{
+            font:"helvetica",
+            fontSize:8,
+            cellPadding:1.5,
+            textColor:0,
+            overflow:"linebreak",
+            valign:"middle"
+        },
+
+        columnStyles:{
+            0:{
+                cellWidth:35,
+                fontStyle:"bold"
+            },
+            1:{
+                cellWidth:151,
+                fontStyle:"normal"
+            }
+        },
+
+        margin:{
+            left:12,
+            right:12
+        }
+
+    });
+
+
+    // SUBJECT TABLE
+
+    const gradeInputs = document.querySelectorAll(".grade-input");
+
+    const rows = subjects[sem].map((s,i) => [
+        i+1,
+        s[0],
+        s[1],
+        s[2],
+        gradeInputs[i] ? gradeInputs[i].value : ""
+    ]);
+
+    let subjectStart = doc.lastAutoTable.finalY + 3;
+
+    doc.autoTable({
+
+        startY:subjectStart,
+
+        head:[[
+            "Sr. No.",
+            "Subject Code",
+            "Subject Name",
+            "Credits",
+            "Grade"
+        ]],
+
+        body:rows,
+
+        theme:"grid",
+
+        styles:{
+            font:"helvetica",
+            fontSize:7.3,
+            cellPadding:2,
+            textColor:0,
+            lineColor:0,
+            lineWidth:0.2,
+            overflow:"linebreak",
+            valign:"middle"
+        },
+
+        headStyles:{
+            fillColor:[225,225,225],
+            textColor:0,
+            fontStyle:"bold",
+            halign:"center",
+            fontSize:7.5
+        },
+
+        columnStyles:{
+            0:{cellWidth:12,halign:"center"},
+            1:{cellWidth:38,halign:"center"},
+            2:{cellWidth:102},
+            3:{cellWidth:18,halign:"center"},
+            4:{cellWidth:18,halign:"center"}
+        },
+
+        margin:{
+            left:12,
+            right:12
+        },
+
+        pageBreak:"avoid",
+        rowPageBreak:"avoid"
+
+    });
+
+
+    // PERFORMANCE TABLES - SIDE BY SIDE
+
+    let perfY = doc.lastAutoTable.finalY + 7;
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(9);
+
+    doc.text("CURRENT SEMESTER PERFORMANCE",12,perfY);
+
+    doc.text("CUMULATIVE PERFORMANCE",110,perfY);
+
+
+    // LEFT PERFORMANCE TABLE
+
+    doc.autoTable({
+
+        startY:perfY+3,
+
+        head:[[
+            "Credits",
+            "Grade Points",
+            "SCGPA"
+        ]],
+
+        body:[[
+
+            document.getElementById("currentCredits").value,
+            document.getElementById("currentGradePoints").value,
+            document.getElementById("scgpa").value
+
+        ]],
+
+        theme:"grid",
+
+        tableWidth:88,
+
+        styles:{
+            fontSize:8,
+            cellPadding:3,
+            halign:"center",
+            textColor:0,
+            lineColor:0
+        },
+
+        headStyles:{
+            fillColor:[225,225,225],
+            textColor:0,
+            fontStyle:"bold"
+        },
+
+        margin:{
+            left:12,
+            right:110
+        }
+
+    });
+
+
+    // RIGHT PERFORMANCE TABLE
+
+    doc.autoTable({
+
+        startY:perfY+3,
+
+        head:[[
+            "Credits",
+            "Grade Points",
+            "CGPA"
+        ]],
+
+        body:[[
+
+            document.getElementById("cumulativeCredits").value,
+            document.getElementById("cumulativeGradePoints").value,
+            document.getElementById("cgpa").value
+
+        ]],
+
+        theme:"grid",
+
+        tableWidth:88,
+
+        styles:{
+            fontSize:8,
+            cellPadding:3,
+            halign:"center",
+            textColor:0,
+            lineColor:0
+        },
+
+        headStyles:{
+            fillColor:[225,225,225],
+            textColor:0,
+            fontStyle:"bold"
+        },
+
+        margin:{
+            left:110,
+            right:12
+        }
+
+    });
+
+
+    // SIGNATURE SECTION
+
+    const signY = Math.max(
+        doc.lastAutoTable.finalY,
+        perfY + 18
+    ) + 25;
+
+    doc.setLineWidth(0.4);
+
+    doc.line(18,signY,83,signY);
+    doc.line(127,signY,192,signY);
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(9);
+
+    doc.text("Head of Department",50.5,signY+6,{
+        align:"center"
+    });
+
+    doc.text("Principal",159.5,signY+6,{
+        align:"center"
+    });
+
+
+    // SAFETY CHECK: SINGLE PAGE ONLY
+
+    if (doc.getNumberOfPages() > 1) {
+        alert("Content exceeded the single-page layout. Please check the entered information.");
+        return;
+    }
+
+    // DOWNLOAD
+
+    doc.save("Semester-"+sem+"-Academic-Record.pdf");
+
+}
+
+
+// ========================================
+// RESET
+// ========================================
+
+function resetForm() {
+
+    if (!confirm("Are you sure you want to reset all details?")) {
+        return;
+    }
+
+    document.querySelectorAll("input").forEach(input => {
+        input.value = "";
+    });
+
+    document.getElementById("semester").value = "";
+
+    loadSubjects();
+
+}
+
+</script>
+
+</body>
+</html>
